@@ -1,0 +1,50 @@
+{
+  "name": "skyline-sky-viewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Point your phone at the sky and see which satellites, planets and stars are overhead right now.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:phone": "vite --host --mode phone",
+    "build": "tsc --noEmit && vite build",
+    "build:demo": "tsc --noEmit && vite build --mode demo",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm run test",
+    "data:catalog": "node scripts/build-sky-catalog.mjs",
+    "data:tle": "node scripts/snapshot-tle.mjs",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19",
+    "geomagnetism": "0.2.0",
+    "satellite.js": "7.2.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@types/node": "22.20.8",
+    "@vitejs/plugin-basic-ssl": "2.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "d3-geo": "3.1.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Overhead sky viewer",
+  "short_name": "Overhead",
+  "description": "Point your phone at the sky and see which satellites, planets and stars are overhead right now.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#050816",
+  "theme_color": "#050816",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

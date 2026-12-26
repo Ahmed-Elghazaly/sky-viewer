@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Overhead sky viewer</title>
+    <meta
+      name="claude:search"
+      content="A live sky map you can point your phone at to see which satellites, planets and stars are overhead right now. Drag to look around, tap an object for details and its next pass, or scrub time forwards. A dark, night-sky interface with the Milky Way, constellation lines and the International Space Station's path. Similar to a planetarium or stargazing app."
+    />
+    <meta
+      name="description"
+      content="Point your phone at the sky and see which satellites, planets and stars are overhead right now."
+    />
+    <meta name="theme-color" content="#050816" />
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@600;700&display=swap"
+    />
+    <script type="module" crossorigin src="./assets/index-DRjzndBE.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DAgDGqOH.css">
+  </head>
+  <body>
+    <main id="app" aria-label="Sky viewer">
+      <video id="camera-feed" playsinline muted hidden></video>
+      <canvas
+        id="sky"
+        aria-label="Interactive map of the sky. Use the list below for an accessible view."
+        role="img"
+      ></canvas>
+      <div id="reticle" class="reticle" hidden aria-hidden="true"></div>
+
+      <header class="topbar">
+        <button
+          id="location-btn"
+          class="chip"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="location-panel"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" />
+            <circle cx="12" cy="10" r="2.6" />
+          </svg>
+          <span id="location-label">Finding you…</span>
+        </button>
+        <button
+          id="time-btn"
+          class="chip"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="time-panel"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+          <span id="time-label">--:--</span>
+          <span id="time-badge" class="badge" hidden>Not now</span>
+        </button>
+        <span class="spacer"></span>
+        <button
+          id="mode-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="Use phone sensors"
+          title="Use phone sensors"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="7" y="2.5" width="10" height="19" rx="2.5" />
+            <path d="M11 18.5h2" />
+          </svg>
+        </button>
+        <button
+          id="layers-btn"
+          class="icon-btn"
+          type="button"
+          aria-label="Layers and settings"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="layers-panel"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+            <path d="m3 13 9 5 9-5" />
+          </svg>
+        </button>
+      </header>
+
+      <p id="hint" class="hint">
+        Drag to look around, pinch or scroll to zoom, tap anything to learn about it.
+      </p>
+
+      <section id="hover-card" class="hover-card" hidden aria-live="polite">
+        <span id="hover-name"></span>
+        <span id="hover-meta"></span>
+      </section>
+
+      <section id="sheet" class="sheet" aria-label="Objects in the sky">
+        <button
+          id="sheet-toggle"
+          class="sheet-head"
+          type="button"
+          aria-expanded="false"
+          aria-controls="sheet-body"
+        >
+          <span class="grip" aria-hidden="true"></span>
+          <span id="headline" class="headline">Working out what is overhead…</span>
+          <span id="headline-sub" class="headline-sub"></span>
+        </button>
+        <div id="sheet-body" class="sheet-body" hidden>
+          <label class="search">
+            <span class="visually-hidden">Search the sky</span>
+            <input id="search" type="search" placeholder="Search: ISS, Jupiter, Vega…" autocomplete="off" />
+          </label>
+          <div class="filters" role="group" aria-label="Show">
+            <button type="button" class="filter" data-filter="up" aria-pressed="true">
+              Above the horizon
+            </button>
+            <button type="button" class="filter" data-filter="all" aria-pressed="false">Everything</button>
+          </div>
+          <ul id="object-list" class="object-list"></ul>
+          <p id="data-note" class="data-note"></p>
+        </div>
+      </section>
+
+      <section id="detail" class="detail" hidden aria-labelledby="detail-title" role="region">
+        <div class="detail-head">
+          <div>
+            <p id="detail-kind" class="detail-kind"></p>
+            <h2 id="detail-title"></h2>
+            <p id="detail-status" class="detail-status"></p>
+          </div>
+          <button id="detail-close" class="icon-btn" type="button" aria-label="Close details">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+        <dl id="detail-facts" class="facts"></dl>
+        <div id="detail-passes" class="passes" hidden>
+          <h3>Next passes over you</h3>
+          <ol id="pass-list"></ol>
+        </div>
+        <div class="detail-actions">
+          <button id="detail-goto" class="btn" type="button">Centre in view</button>
+        </div>
+      </section>
+
+      <section id="location-panel" class="panel" role="dialog" aria-labelledby="location-title" hidden>
+        <h2 id="location-title">Where are you?</h2>
+        <p class="panel-note">Your location stays on this device. It is only used to work out your sky.</p>
+        <button id="gps-btn" class="btn primary" type="button">Use my current location</button>
+        <label class="field">
+          <span>Or pick a city</span>
+          <input id="city-search" type="search" placeholder="Search cities" autocomplete="off" />
+        </label>
+        <ul id="city-list" class="city-list"></ul>
+        <details class="manual">
+          <summary>Enter coordinates</summary>
+          <form id="coords-form" class="coords">
+            <label class="field"
+              ><span>Latitude</span><input id="lat-input" inputmode="decimal" placeholder="30.04" required
+            /></label>
+            <label class="field"
+              ><span>Longitude</span><input id="lon-input" inputmode="decimal" placeholder="31.24" required
+            /></label>
+            <button class="btn" type="submit">Set location</button>
+          </form>
+        </details>
+      </section>
+
+      <section id="time-panel" class="panel" role="dialog" aria-labelledby="time-title" hidden>
+        <h2 id="time-title">Travel in time</h2>
+        <p id="time-full" class="panel-note"></p>
+        <label class="field">
+          <span>Hours from now</span>
+          <input id="time-slider" type="range" min="-24" max="48" step="0.25" value="0" />
+        </label>
+        <div class="segmented" role="group" aria-label="Speed">
+          <button type="button" data-rate="1" aria-pressed="true">Real time</button>
+          <button type="button" data-rate="60" aria-pressed="false">1 min/s</button>
+          <button type="button" data-rate="600" aria-pressed="false">10 min/s</button>
+          <button type="button" data-rate="3600" aria-pressed="false">1 h/s</button>
+        </div>
+        <button id="now-btn" class="btn primary" type="button">Back to now</button>
+      </section>
+
+      <section id="layers-panel" class="panel" role="dialog" aria-labelledby="layers-title" hidden>
+        <h2 id="layers-title">What to show</h2>
+        <div class="toggles">
+          <label class="toggle"><input type="checkbox" id="layer-satellites" /><span>Satellites</span></label>
+          <label class="toggle"
+            ><input type="checkbox" id="layer-starlink" /><span
+              >Starlink (thousands, live data only)</span
+            ></label
+          >
+          <label class="toggle"
+            ><input type="checkbox" id="layer-constellations" /><span>Constellations</span></label
+          >
+          <label class="toggle"><input type="checkbox" id="layer-milkyWay" /><span>Milky Way</span></label>
+          <label class="toggle"><input type="checkbox" id="layer-grid" /><span>Altitude grid</span></label>
+          <label class="toggle"><input type="checkbox" id="layer-labels" /><span>Labels</span></label>
+          <label class="toggle"
+            ><input type="checkbox" id="layer-night" /><span>Night vision (red)</span></label
+          >
+          <label class="toggle" id="camera-toggle-row" hidden
+            ><input type="checkbox" id="layer-camera" /><span>Show the camera behind the sky</span></label
+          >
+        </div>
+        <div id="calibration" class="calibration" hidden>
+          <p class="panel-note">
+            Compass off? Drag sideways on the sky to turn north until the Moon or a bright star lines up.
+          </p>
+          <p id="calibration-value" class="panel-note"></p>
+          <button id="calibration-reset" class="btn" type="button">Reset alignment</button>
+        </div>
+        <p id="credits" class="credits">
+          Orbits: CelesTrak. Planets: Astronomy Engine. Stars: Hipparcos via d3-celestial. Magnetic model:
+          NOAA WMM2025.
+        </p>
+      </section>
+
+      <section id="onboarding" class="onboarding" aria-labelledby="onboard-title">
+        <div class="onboard-inner">
+          <p class="brand">Overhead</p>
+          <h1 id="onboard-title">What is above you right now?</h1>
+          <p class="lede">
+            Hold your phone up to the sky to see the space station, satellites, planets and stars exactly
+            where they are, live.
+          </p>
+          <div class="onboard-actions">
+            <button id="start-sensors" class="btn primary large" type="button">
+              Point my phone at the sky
+            </button>
+            <button id="start-explore" class="btn large" type="button">Explore by dragging</button>
+          </div>
+          <p id="load-status" class="load-status" role="status">Loading the star catalog…</p>
+        </div>
+      </section>
+
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </main>
+  </body>
+</html>

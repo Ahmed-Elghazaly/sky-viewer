@@ -288,8 +288,8 @@ the production build and the browser tests on every push and pull request.
 
 The build is a static site with relative paths, so it can be hosted anywhere that serves HTTPS.
 
-**GitHub Pages:** push the repository, then in _Settings → Pages_ choose _GitHub Actions_. The included
-workflow `.github/workflows/pages.yml` builds and deploys on every push to `main`.
+**GitHub Pages:** push the repository, and the included
+workflow `.github/workflows/pages.yml` builds on every push to `main` and publishes to the `gh-pages` branch, which GitHub Pages serves.
 
 **Anything else** (Netlify, Cloudflare Pages, Vercel, a plain web server): run `npm run build` and upload the
 `dist/` folder.
